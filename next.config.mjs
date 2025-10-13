@@ -10,9 +10,8 @@ const nextConfig = {
     unoptimized: true,
   },
   env: {
-    ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT,
-    API_URL:
-      process.env[`NEXT_PUBLIC_API_URL_${process.env.NEXT_PUBLIC_ENVIRONMENT}`],
+    API_URL_LOCAL: process.env.NEXT_PUBLIC_API_URL_LOCAL,
+    API_URL_PROD: process.env.NEXT_PUBLIC_API_URL_PROD,
   },
 };
 
