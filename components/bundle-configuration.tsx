@@ -126,6 +126,11 @@ export function BundleConfiguration({
                         </Badge>
                       )}
                     </div>
+                    {product.productName && (
+                      <p className="text-sm text-muted-foreground mb-1">
+                        Product: {product.productName}
+                      </p>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       Original Price: ৳{product.price.toLocaleString()}
                     </p>
@@ -261,6 +266,7 @@ export function BundleConfiguration({
                         }}
                         onWheel={(e) => {
                           e.preventDefault();
+                          e.currentTarget.blur();
                         }}
                         placeholder={
                           product.discountType === "percentage" ? "0-100" : "0"

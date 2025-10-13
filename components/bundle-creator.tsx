@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export type Product = {
   id: string;
   name: string;
+  productName?: string;
   price: number;
   image?: string;
   description?: string;

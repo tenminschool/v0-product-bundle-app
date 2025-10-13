@@ -32,12 +32,13 @@ export function ProductSearch({
     isLoading: isSearching,
     error,
   } = useSWR(
-    debouncedQuery ? `/products/search?q=${debouncedQuery}` : null,
+    debouncedQuery ? `search-${debouncedQuery}` : null,
     async () => {
       const response = await makeRequestClient({
         url: API_ROUTES.PRODUCTS.search,
         method: "GET",
         params: {
+          with_product_info: true,
           search: debouncedQuery,
           page: 1,
           limit: 10,
@@ -56,6 +57,10 @@ export function ProductSearch({
       return skuItems.map((sku: AdminSku) => ({
         id: String(sku.id),
         name: sku.name.en || sku.name.bn || "Untitled SKU",
+        productName:
+          sku.product?.title?.en ||
+          sku.product?.title?.bn ||
+          "Untitled Product",
         price: sku.final_price || sku.price || 0,
         description: sku.description || "",
         image: sku.media?.[0]?.resource_value || undefined,
@@ -135,11 +140,9 @@ export function ProductSearch({
                   )}
                   <div className="flex-1">
                     <h4 className="font-medium mb-1">{product.name}</h4>
-                    {product.description && (
-                      <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
-                        {product.description}
-                      </p>
-                    )}
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Product: {product.productName}
+                    </p>
                     <p className="text-sm font-semibold">
                       ৳{product.price.toLocaleString()}
                     </p>
@@ -199,6 +202,9 @@ export function ProductSearch({
                         </Badge>
                       )}
                     </div>
+                    <p className="text-sm text-muted-foreground">
+                      Product: {product.productName}
+                    </p>
                     <p className="text-sm text-muted-foreground">
                       ৳{product.price.toLocaleString()}
                     </p>

@@ -1,9 +1,7 @@
-const getApiUrl = () => {
-  const environment = process.env.NEXT_PUBLIC_ENVIRONMENT || "local";
-  return process.env[`NEXT_PUBLIC_API_URL_${environment}`];
-};
-
-const apiUrl = getApiUrl();
+const apiUrl =
+  process.env.NODE_ENV === "production"
+    ? process.env.NEXT_PUBLIC_API_URL_PROD
+    : process.env.NEXT_PUBLIC_API_URL_LOCAL;
 
 export const API_ROUTES = {
   AUTH: {

@@ -14,6 +14,14 @@ export interface ProductMedia {
   resource_value: string;
 }
 
+export interface productInfo {
+  id: number;
+  title: {
+    en: string;
+    bn: string;
+  };
+}
+
 export interface AdminSku {
   id: number;
   product_id: number;
@@ -66,6 +74,7 @@ export interface AdminSku {
   discount_amount: number;
   final_price: number;
   branches: unknown[];
+  product: productInfo;
 }
 
 export interface SkuPaginateMeta {
