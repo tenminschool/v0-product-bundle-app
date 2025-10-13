@@ -16,7 +16,7 @@ export const API_ROUTES = {
     search: `${apiUrl}/catalog-service/api/v2/admin/sku`,
   },
   BUNDLES: {
-    generate: `${apiUrl}/catalog-service/api/v1/bundles`,
-    create: `${apiUrl}/catalog-service/api/v1/bundles/products`,
+    generate: `${apiUrl}/catalog-service/api/v2/admin/bundles`,
+    create: `${apiUrl}/catalog-service/api/v2/admin/bundles/products`,
   },
 };
