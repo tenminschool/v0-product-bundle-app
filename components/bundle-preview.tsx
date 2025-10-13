@@ -1,176 +1,182 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import type { BundleConfig, BundleProduct } from "./bundle-creator"
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { makeRequestClient } from "@/lib/services/api-client";
+import { API_ROUTES } from "@/lib/constants/api-routes";
+import {
+  Loader2,
+  Package,
+  Calendar,
+  Tag,
+  CheckCircle,
+  AlertCircle,
+} from "lucide-react";
+import type { BundleConfig, BundleProduct } from "./bundle-creator";
+import type {
+  BundleData,
+  BundleItem,
+  GeneratedBundle,
+  BundleCreateRequest,
+  BundleGenerateResponse,
+  BundleCreateResponse,
+} from "@/models/bundle";
+import type { AxiosErrorResponse } from "@/models/api";
 
 type BundlePreviewProps = {
-  bundleConfig: BundleConfig
-  selectedProducts: BundleProduct[]
-}
+  bundleConfig: BundleConfig;
+  selectedProducts: BundleProduct[];
+};
 
-type GeneratedBundle = {
-  id: string
-  name: string
-  price: number
-  originalPrice: number
-  savings: number
-  products: Array<{
-    id: string
-    name: string
-    price: number
-    discountedPrice: number
-  }>
-}
+export function BundlePreview({
+  bundleConfig,
+  selectedProducts,
+}: BundlePreviewProps) {
+  const [generatedBundles, setGeneratedBundles] = useState<GeneratedBundle[]>(
+    []
+  );
+  const [success, setSuccess] = useState<string | null>(null);
 
-const LoaderIcon = () => (
-  <svg className="h-4 w-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
+  const [error, setError] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
-const PackageIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      d="M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-      strokeWidth="2"
-    />
-    <path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" strokeWidth="2" />
-  </svg>
-)
-
-const CalendarIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" strokeWidth="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" strokeWidth="2" />
-  </svg>
-)
-
-const TagIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" strokeWidth="2" />
-    <path d="M7 7h.01" strokeWidth="2" />
-  </svg>
-)
-
-const CheckCircleIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="10" strokeWidth="2" />
-    <path d="m9 12 2 2 4-4" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-const AlertCircleIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="10" strokeWidth="2" />
-    <path d="M12 8v4M12 16h.01" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewProps) {
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
-  const [generatedBundles, setGeneratedBundles] = useState<GeneratedBundle[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const clearError = () => setError(null);
 
   const handleGeneratePreview = async () => {
-    setIsGenerating(true)
-    setError(null)
-    setSuccess(null)
+    clearError();
+    setSuccess(null);
+    setIsGenerating(true);
 
     try {
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/bundles/generate', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({
-      //     bundleConfig,
-      //     products: selectedProducts
-      //   })
-      // })
-      // const data = await response.json()
-
-      // Mock API delay
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-
-      // Calculate bundle details
-      const totalOriginalPrice = selectedProducts.reduce((sum, p) => sum + p.price, 0)
-      const totalDiscountedPrice = selectedProducts.reduce((sum, p) => {
-        const discountedPrice =
-          p.discountType === "percentage" ? p.price * (1 - p.discountValue / 100) : p.price - p.discountValue
-        return sum + discountedPrice
-      }, 0)
-
-      const mockBundle: GeneratedBundle = {
-        id: `bundle-${Date.now()}`,
+      // Transform data to match external API format
+      const bundleData: BundleData = {
         name: bundleConfig.name,
-        price: totalDiscountedPrice,
-        originalPrice: totalOriginalPrice,
-        savings: totalOriginalPrice - totalDiscountedPrice,
-        products: selectedProducts.map((p) => ({
-          id: p.id,
-          name: p.name,
-          price: p.price,
-          discountedPrice:
-            p.discountType === "percentage" ? p.price * (1 - p.discountValue / 100) : p.price - p.discountValue,
-        })),
+        promotional_title: bundleConfig.shortDescription || bundleConfig.name,
+        description: bundleConfig.longDescription || "",
+        internal_name: "",
+        start_at: bundleConfig.startDate,
+        end_at: bundleConfig.endDate,
+        items: selectedProducts.map((product: BundleProduct): BundleItem => {
+          const contentId = parseInt(product.variantId || product.id);
+          console.log(
+            `Product: ${product.name}, Variant ID: ${product.variantId}, Content ID: ${contentId}`
+          );
+          return {
+            is_base: product.isBaseProduct,
+            type: "product",
+            content_id: contentId,
+            discount_type:
+              product.discountType === "percentage" ? "percentage" : "fixed",
+            discount_value: product.discountValue,
+            attributes: [],
+          };
+        }),
+      };
+
+      const response = await makeRequestClient({
+        url: API_ROUTES.BUNDLES.generate,
+        method: "POST",
+        data: bundleData,
+      });
+
+      const responseData = response.data as BundleGenerateResponse;
+      const result = responseData.data;
+
+      if (!result || !result.bundles || result.bundles.length === 0) {
+        throw new Error(responseData.message || "Failed to generate bundle");
       }
 
-      setGeneratedBundles([mockBundle])
-    } catch (err) {
-      setError("Failed to generate bundle preview. Please try again.")
-      console.error("Preview generation failed:", err)
+      // Convert all bundles from the response
+      const previewBundles: GeneratedBundle[] = result.bundles.map(
+        (bundle) => ({
+          id: bundle.track_id,
+          name: bundle.name,
+          price: bundle.bundle_price,
+          originalPrice: bundle.items_total_price,
+          savings: bundle.bundle_discount_amount,
+          products: bundle.items.map((item) => ({
+            id: String(item.sku_id),
+            name: item.name,
+            price: item.price,
+            discountedPrice:
+              item.price -
+              (item.discount_type === "percentage"
+                ? item.price * (item.discount_value / 100)
+                : item.discount_value),
+          })),
+        })
+      );
+
+      setGeneratedBundles(previewBundles);
+    } catch (err: unknown) {
+      const error = err as AxiosErrorResponse;
+      const errorMessage =
+        error.response?.data?.message || "Failed to generate bundle";
+
+      // Provide more helpful error messages
+      if (
+        errorMessage.includes("No sku found") ||
+        errorMessage.includes("Some sku not found")
+      ) {
+        setError(
+          "The selected products are not available for bundle creation in the current environment. Please try different products or contact support."
+        );
+      } else {
+        setError(errorMessage);
+      }
     } finally {
-      setIsGenerating(false)
+      setIsGenerating(false);
     }
-  }
+  };
 
   const handleCreateBundle = async (bundleId: string) => {
-    setIsCreating(true)
-    setError(null)
-    setSuccess(null)
+    clearError();
+    setSuccess(null);
+    setIsCreating(true);
 
     try {
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/bundles/create', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({
-      //     bundleId,
-      //     bundleConfig,
-      //     products: selectedProducts.map(p => ({
-      //       trackId: p.id,
-      //       isBaseProduct: p.isBaseProduct,
-      //       discountType: p.discountType,
-      //       discountValue: p.discountValue
-      //     }))
-      //   })
-      // })
-      // const data = await response.json()
+      const bundleCreateRequest: BundleCreateRequest = {
+        track_ids: [bundleId],
+      };
 
-      // Mock API delay
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      const response = await makeRequestClient({
+        url: API_ROUTES.BUNDLES.create,
+        method: "POST",
+        data: bundleCreateRequest,
+      });
 
-      setSuccess(`Bundle "${bundleConfig.name}" has been created successfully!`)
-    } catch (err) {
-      setError("Failed to create bundle. Please try again.")
-      console.error("Bundle creation failed:", err)
+      setSuccess(
+        `Bundle "${bundleConfig.name}" has been created successfully!`
+      );
+    } catch (err: unknown) {
+      const error = err as AxiosErrorResponse;
+      const responseData = error.response?.data as BundleCreateResponse;
+      setError(
+        responseData?.message ||
+          error.response?.data?.message ||
+          "Failed to create bundle"
+      );
     } finally {
-      setIsCreating(false)
+      setIsCreating(false);
     }
-  }
+  };
 
-  const totalOriginalPrice = selectedProducts.reduce((sum, p) => sum + p.price, 0)
+  const totalOriginalPrice = selectedProducts.reduce(
+    (sum, p) => sum + p.price,
+    0
+  );
   const totalDiscountedPrice = selectedProducts.reduce((sum, p) => {
     const discountedPrice =
-      p.discountType === "percentage" ? p.price * (1 - p.discountValue / 100) : p.price - p.discountValue
-    return sum + discountedPrice
-  }, 0)
-  const totalSavings = totalOriginalPrice - totalDiscountedPrice
+      p.discountType === "percentage"
+        ? p.price * (1 - p.discountValue / 100)
+        : p.price - p.discountValue;
+    return sum + discountedPrice;
+  }, 0);
+  const totalSavings = totalOriginalPrice - totalDiscountedPrice;
 
   return (
     <div className="space-y-6">
@@ -179,23 +185,29 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
         <Card className="p-6">
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-semibold mb-2">{bundleConfig.name || "Untitled Bundle"}</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                {bundleConfig.name || "Untitled Bundle"}
+              </h3>
               {bundleConfig.shortDescription && (
-                <p className="text-sm text-muted-foreground mb-3">{bundleConfig.shortDescription}</p>
+                <p className="text-sm text-muted-foreground mb-3">
+                  {bundleConfig.shortDescription}
+                </p>
               )}
             </div>
 
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2">
-                <CalendarIcon />
+                <Calendar className="h-4 w-4" />
                 <span className="text-muted-foreground">
-                  {bundleConfig.startDate || "Not set"} - {bundleConfig.endDate || "Not set"}
+                  {bundleConfig.startDate || "Not set"} -{" "}
+                  {bundleConfig.endDate || "Not set"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <PackageIcon />
+                <Package className="h-4 w-4" />
                 <span className="text-muted-foreground">
-                  {selectedProducts.length} product{selectedProducts.length !== 1 ? "s" : ""}
+                  {selectedProducts.length} product
+                  {selectedProducts.length !== 1 ? "s" : ""}
                 </span>
               </div>
             </div>
@@ -205,9 +217,12 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
                 const discountedPrice =
                   product.discountType === "percentage"
                     ? product.price * (1 - product.discountValue / 100)
-                    : product.price - product.discountValue
+                    : product.price - product.discountValue;
                 return (
-                  <div key={product.id} className="flex items-center justify-between text-sm">
+                  <div
+                    key={product.id}
+                    className="flex items-center justify-between text-sm"
+                  >
                     <div className="flex items-center gap-2">
                       <span>{product.name}</span>
                       {product.isBaseProduct && (
@@ -218,14 +233,19 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
                     </div>
                     <div className="flex items-center gap-2">
                       {product.discountValue > 0 && (
-                        <span className="text-muted-foreground line-through">৳{product.price.toLocaleString()}</span>
+                        <span className="text-muted-foreground line-through">
+                          ৳{product.price.toLocaleString()}
+                        </span>
                       )}
                       <span className="font-medium">
-                        ৳{discountedPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        ৳
+                        {discountedPrice.toLocaleString(undefined, {
+                          maximumFractionDigits: 0,
+                        })}
                       </span>
                     </div>
                   </div>
-                )
+                );
               })}
             </div>
 
@@ -233,23 +253,35 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
               <div className="flex items-center justify-between mb-2">
                 <span className="text-muted-foreground">Original Price:</span>
                 <span className="line-through text-muted-foreground">
-                  ৳{totalOriginalPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  ৳
+                  {totalOriginalPrice.toLocaleString(undefined, {
+                    maximumFractionDigits: 0,
+                  })}
                 </span>
               </div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-muted-foreground">Bundle Price:</span>
                 <span className="text-xl font-bold">
-                  ৳{totalDiscountedPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  ৳
+                  {totalDiscountedPrice.toLocaleString(undefined, {
+                    maximumFractionDigits: 0,
+                  })}
                 </span>
               </div>
               {totalSavings > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">You Save:</span>
+                  <span className="text-sm text-muted-foreground">
+                    You Save:
+                  </span>
                   <div className="flex items-center gap-2">
-                    <TagIcon />
+                    <Tag className="h-4 w-4" />
                     <span className="text-sm font-semibold text-green-600">
-                      ৳{totalSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })} (
-                      {((totalSavings / totalOriginalPrice) * 100).toFixed(0)}%)
+                      ৳
+                      {totalSavings.toLocaleString(undefined, {
+                        maximumFractionDigits: 0,
+                      })}{" "}
+                      ({((totalSavings / totalOriginalPrice) * 100).toFixed(0)}
+                      %)
                     </span>
                   </div>
                 </div>
@@ -261,23 +293,27 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
 
       {error && (
         <Alert variant="destructive">
-          <AlertCircleIcon />
+          <AlertCircle className="h-4 w-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {success && (
         <Alert className="border-green-600 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100">
-          <CheckCircleIcon />
+          <CheckCircle className="h-4 w-4" />
           <AlertDescription>{success}</AlertDescription>
         </Alert>
       )}
 
       <div className="flex gap-3">
-        <Button onClick={handleGeneratePreview} disabled={isGenerating || isCreating} className="flex-1">
+        <Button
+          onClick={handleGeneratePreview}
+          disabled={isGenerating || isCreating}
+          className="flex-1"
+        >
           {isGenerating ? (
             <>
-              <LoaderIcon />
+              <Loader2 className="h-4 w-4 animate-spin" />
               <span className="ml-2">Generating Preview...</span>
             </>
           ) : (
@@ -288,28 +324,43 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
 
       {generatedBundles.length > 0 && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Generated Bundle Preview</h3>
-          {generatedBundles.map((bundle) => (
+          <h3 className="text-lg font-semibold">
+            Generated Bundle Preview ({generatedBundles.length} option
+            {generatedBundles.length !== 1 ? "s" : ""})
+          </h3>
+          {generatedBundles.map((bundle, index) => (
             <Card key={bundle.id} className="p-6 bg-accent">
               <div className="space-y-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="text-lg font-semibold mb-1">{bundle.name}</h4>
-                    <p className="text-sm text-muted-foreground">Bundle ID: {bundle.id}</p>
+                    <h4 className="text-lg font-semibold mb-1">
+                      {bundle.name} - Option {index + 1}
+                    </h4>
+                    <p className="text-sm text-muted-foreground">
+                      Bundle ID: {bundle.id}
+                    </p>
                   </div>
                   <Badge variant="secondary">Preview</Badge>
                 </div>
 
                 <div className="space-y-2">
                   {bundle.products.map((product) => (
-                    <div key={product.id} className="flex items-center justify-between text-sm">
+                    <div
+                      key={product.id}
+                      className="flex items-center justify-between text-sm"
+                    >
                       <span>{product.name}</span>
                       <div className="flex items-center gap-2">
                         {product.discountedPrice < product.price && (
-                          <span className="text-muted-foreground line-through">৳{product.price.toLocaleString()}</span>
+                          <span className="text-muted-foreground line-through">
+                            ৳{product.price.toLocaleString()}
+                          </span>
                         )}
                         <span className="font-medium">
-                          ৳{product.discountedPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                          ৳
+                          {product.discountedPrice.toLocaleString(undefined, {
+                            maximumFractionDigits: 0,
+                          })}
                         </span>
                       </div>
                     </div>
@@ -318,20 +369,32 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
 
                 <div className="pt-4 border-t flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Total Bundle Price</p>
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Total Bundle Price
+                    </p>
                     <p className="text-2xl font-bold">
-                      ৳{bundle.price.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      ৳
+                      {bundle.price.toLocaleString(undefined, {
+                        maximumFractionDigits: 0,
+                      })}
                     </p>
                     {bundle.savings > 0 && (
                       <p className="text-sm text-green-600 font-medium">
-                        Save ৳{bundle.savings.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        Save ৳
+                        {bundle.savings.toLocaleString(undefined, {
+                          maximumFractionDigits: 0,
+                        })}
                       </p>
                     )}
                   </div>
-                  <Button onClick={() => handleCreateBundle(bundle.id)} disabled={isCreating} size="lg">
+                  <Button
+                    onClick={() => handleCreateBundle(bundle.id)}
+                    disabled={isCreating}
+                    size="lg"
+                  >
                     {isCreating ? (
                       <>
-                        <LoaderIcon />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                         <span className="ml-2">Creating...</span>
                       </>
                     ) : (
@@ -345,5 +408,5 @@ export function BundlePreview({ bundleConfig, selectedProducts }: BundlePreviewP
         </div>
       )}
     </div>
-  )
+  );
 }

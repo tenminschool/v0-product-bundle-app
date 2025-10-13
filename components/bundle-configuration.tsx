@@ -1,40 +1,30 @@
-"use client"
+"use client";
 
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
-import type { BundleConfig, BundleProduct } from "./bundle-creator"
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { DatePicker } from "@/components/ui/date-picker";
+import { X, Percent, DollarSign } from "lucide-react";
+import type { BundleConfig, BundleProduct } from "./bundle-creator";
 
 type BundleConfigurationProps = {
-  bundleConfig: BundleConfig
-  onConfigChange: (config: BundleConfig) => void
-  selectedProducts: BundleProduct[]
-  onUpdateProduct: (productId: string, updates: Partial<BundleProduct>) => void
-  onRemoveProduct: (productId: string) => void
-}
-
-const XIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path d="M18 6 6 18M6 6l12 12" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-const PercentIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path d="M19 5 5 19M6.5 6.5h.01M17.5 17.5h.01" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-const DollarIcon = () => (
-  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
+  bundleConfig: BundleConfig;
+  onConfigChange: (config: BundleConfig) => void;
+  selectedProducts: BundleProduct[];
+  onUpdateProduct: (productId: string, updates: Partial<BundleProduct>) => void;
+  onRemoveProduct: (productId: string) => void;
+};
 
 export function BundleConfiguration({
   bundleConfig,
@@ -44,8 +34,8 @@ export function BundleConfiguration({
   onRemoveProduct,
 }: BundleConfigurationProps) {
   const handleConfigChange = (field: keyof BundleConfig, value: string) => {
-    onConfigChange({ ...bundleConfig, [field]: value })
-  }
+    onConfigChange({ ...bundleConfig, [field]: value });
+  };
 
   return (
     <div className="space-y-6">
@@ -65,20 +55,30 @@ export function BundleConfiguration({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start-date">Start Date *</Label>
-              <Input
-                id="start-date"
-                type="date"
-                value={bundleConfig.startDate}
-                onChange={(e) => handleConfigChange("startDate", e.target.value)}
+              <DatePicker
+                date={
+                  bundleConfig.startDate
+                    ? new Date(bundleConfig.startDate)
+                    : undefined
+                }
+                onDateStringChange={(dateString) =>
+                  handleConfigChange("startDate", dateString)
+                }
+                placeholder="Select start date"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="end-date">End Date *</Label>
-              <Input
-                id="end-date"
-                type="date"
-                value={bundleConfig.endDate}
-                onChange={(e) => handleConfigChange("endDate", e.target.value)}
+              <DatePicker
+                date={
+                  bundleConfig.endDate
+                    ? new Date(bundleConfig.endDate)
+                    : undefined
+                }
+                onDateStringChange={(dateString) =>
+                  handleConfigChange("endDate", dateString)
+                }
+                placeholder="Select end date"
               />
             </div>
           </div>
@@ -89,7 +89,9 @@ export function BundleConfiguration({
               id="short-description"
               placeholder="Brief description for cards and listings"
               value={bundleConfig.shortDescription}
-              onChange={(e) => handleConfigChange("shortDescription", e.target.value)}
+              onChange={(e) =>
+                handleConfigChange("shortDescription", e.target.value)
+              }
             />
           </div>
 
@@ -99,7 +101,9 @@ export function BundleConfiguration({
               id="long-description"
               placeholder="Detailed description of the bundle and its benefits"
               value={bundleConfig.longDescription}
-              onChange={(e) => handleConfigChange("longDescription", e.target.value)}
+              onChange={(e) =>
+                handleConfigChange("longDescription", e.target.value)
+              }
               rows={4}
             />
           </div>
@@ -122,10 +126,16 @@ export function BundleConfiguration({
                         </Badge>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground">Original Price: ৳{product.price.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Original Price: ৳{product.price.toLocaleString()}
+                    </p>
                   </div>
-                  <Button size="sm" variant="ghost" onClick={() => onRemoveProduct(product.id)}>
-                    <XIcon />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onRemoveProduct(product.id)}
+                  >
+                    <X className="h-4 w-4" />
                   </Button>
                 </div>
 
@@ -143,26 +153,43 @@ export function BundleConfiguration({
                           if (checked) {
                             selectedProducts.forEach((p) => {
                               if (p.id !== product.id && p.isBaseProduct) {
-                                onUpdateProduct(p.id, { isBaseProduct: false })
+                                onUpdateProduct(p.id, { isBaseProduct: false });
                               }
-                            })
+                            });
                           }
-                          onUpdateProduct(product.id, { isBaseProduct: checked })
+                          onUpdateProduct(product.id, {
+                            isBaseProduct: checked,
+                          });
                         }}
                       />
-                      <span className="text-sm text-muted-foreground">{product.isBaseProduct ? "Yes" : "No"}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {product.isBaseProduct ? "Yes" : "No"}
+                      </span>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor={`discount-type-${product.id}`} className="text-sm">
+                    <Label
+                      htmlFor={`discount-type-${product.id}`}
+                      className="text-sm"
+                    >
                       Discount Type
                     </Label>
                     <Select
                       value={product.discountType}
-                      onValueChange={(value: "percentage" | "fixed") =>
-                        onUpdateProduct(product.id, { discountType: value })
-                      }
+                      onValueChange={(value: "percentage" | "fixed") => {
+                        if (
+                          value === "percentage" &&
+                          product.discountValue > 100
+                        ) {
+                          onUpdateProduct(product.id, {
+                            discountType: value,
+                            discountValue: 100,
+                          });
+                        } else {
+                          onUpdateProduct(product.id, { discountType: value });
+                        }
+                      }}
                     >
                       <SelectTrigger id={`discount-type-${product.id}`}>
                         <SelectValue />
@@ -170,13 +197,13 @@ export function BundleConfiguration({
                       <SelectContent>
                         <SelectItem value="percentage">
                           <div className="flex items-center gap-2">
-                            <PercentIcon />
+                            <Percent className="h-4 w-4" />
                             Percentage
                           </div>
                         </SelectItem>
                         <SelectItem value="fixed">
                           <div className="flex items-center gap-2">
-                            <DollarIcon />
+                            <DollarSign className="h-4 w-4" />
                             Fixed Amount
                           </div>
                         </SelectItem>
@@ -185,7 +212,10 @@ export function BundleConfiguration({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor={`discount-value-${product.id}`} className="text-sm">
+                    <Label
+                      htmlFor={`discount-value-${product.id}`}
+                      className="text-sm"
+                    >
                       Discount Value
                     </Label>
                     <div className="relative">
@@ -193,10 +223,47 @@ export function BundleConfiguration({
                         id={`discount-value-${product.id}`}
                         type="number"
                         min="0"
-                        max={product.discountType === "percentage" ? "100" : undefined}
+                        max={
+                          product.discountType === "percentage"
+                            ? "100"
+                            : undefined
+                        }
                         value={product.discountValue}
-                        onChange={(e) =>
-                          onUpdateProduct(product.id, { discountValue: Number.parseFloat(e.target.value) || 0 })
+                        onChange={(e) => {
+                          const inputValue = e.target.value;
+
+                          if (inputValue === "") {
+                            onUpdateProduct(product.id, {
+                              discountValue: 0,
+                            });
+                            return;
+                          }
+
+                          const value = Number.parseFloat(inputValue);
+
+                          if (isNaN(value)) {
+                            return;
+                          }
+
+                          if (
+                            product.discountType === "percentage" &&
+                            value > 100
+                          ) {
+                            return;
+                          }
+
+                          onUpdateProduct(product.id, {
+                            discountValue: value,
+                          });
+                        }}
+                        onFocus={(e) => {
+                          e.target.select();
+                        }}
+                        onWheel={(e) => {
+                          e.preventDefault();
+                        }}
+                        placeholder={
+                          product.discountType === "percentage" ? "0-100" : "0"
                         }
                         className="pr-8"
                       />
@@ -209,7 +276,9 @@ export function BundleConfiguration({
 
                 <div className="pt-2 border-t">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Discounted Price:</span>
+                    <span className="text-muted-foreground">
+                      Discounted Price:
+                    </span>
                     <span className="font-semibold">
                       ৳
                       {(product.discountType === "percentage"
@@ -228,11 +297,14 @@ export function BundleConfiguration({
       <div className="flex items-center justify-between pt-4 border-t">
         <div>
           <p className="text-sm text-muted-foreground">
-            {selectedProducts.length} product{selectedProducts.length !== 1 ? "s" : ""} in bundle
+            {selectedProducts.length} product
+            {selectedProducts.length !== 1 ? "s" : ""} in bundle
           </p>
         </div>
         <div className="text-right">
-          <p className="text-sm text-muted-foreground mb-1">Total Bundle Price</p>
+          <p className="text-sm text-muted-foreground mb-1">
+            Total Bundle Price
+          </p>
           <p className="text-2xl font-bold">
             ৳
             {selectedProducts
@@ -240,13 +312,13 @@ export function BundleConfiguration({
                 const discountedPrice =
                   product.discountType === "percentage"
                     ? product.price * (1 - product.discountValue / 100)
-                    : product.price - product.discountValue
-                return total + discountedPrice
+                    : product.price - product.discountValue;
+                return total + discountedPrice;
               }, 0)
               .toLocaleString(undefined, { maximumFractionDigits: 0 })}
           </p>
         </div>
       </div>
     </div>
-  )
+  );
 }
